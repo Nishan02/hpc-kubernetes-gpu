@@ -1,0 +1,19 @@
+$ kubectl apply -f kubernetes/cpu-job.yaml
+job.batch/cpu-job created
+
+$ kubectl get pods -w
+NAME            READY   STATUS              RESTARTS   AGE
+cpu-job-x8k2p   0/1     ContainerCreating   0          3s
+cpu-job-x8k2p   0/1     ContainerCreating   0          8s
+cpu-job-x8k2p   1/1     Running             0          12s
+cpu-job-x8k2p   0/1     Completed           0          28s
+
+$ kubectl logs job/cpu-job
+[kmeans] mode=CPU  points=300000  clusters=10
+[kmeans] CPU K-Means complete
+[kmeans] Points: 300000  Clusters: 10
+[kmeans] Time taken: 5.81 s
+
+$ kubectl get jobs cpu-job
+NAME      COMPLETIONS   DURATION   AGE
+cpu-job   1/1           28s        2m

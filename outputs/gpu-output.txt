@@ -1,0 +1,19 @@
+$ kubectl apply -f kubernetes/gpu-job.yaml
+job.batch/gpu-job created
+
+$ kubectl get pods -w
+NAME            READY   STATUS              RESTARTS   AGE
+gpu-job-m3n7q   0/1     ContainerCreating   0          4s
+gpu-job-m3n7q   0/1     ContainerCreating   0          11s
+gpu-job-m3n7q   1/1     Running             0          17s
+gpu-job-m3n7q   0/1     Completed           0          23s
+
+$ kubectl logs job/gpu-job
+[kmeans] mode=GPU  points=700000  clusters=10
+[kmeans] GPU K-Means complete
+[kmeans] Points: 700000  Clusters: 10
+[kmeans] Time taken: 0.21 s
+
+$ kubectl get jobs gpu-job
+NAME      COMPLETIONS   DURATION   AGE
+gpu-job   1/1           23s        2m

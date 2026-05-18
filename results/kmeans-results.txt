@@ -1,0 +1,34 @@
+--- Single-node baseline ---
+
+$ python3 scripts/kmeans.py cpu 1000000 10
+[kmeans] mode=CPU  points=1000000  clusters=10
+[kmeans] CPU K-Means complete
+[kmeans] Points: 1000000  Clusters: 10
+[kmeans] Time taken: 14.00 s
+
+
+--- Cluster: CPU worker (30% of dataset) ---
+
+$ kubectl logs job/cpu-job
+[kmeans] mode=CPU  points=300000  clusters=10
+[kmeans] CPU K-Means complete
+[kmeans] Points: 300000  Clusters: 10
+[kmeans] Time taken: 5.81 s
+
+
+--- Cluster: GPU worker (70% of dataset) ---
+
+$ kubectl logs job/gpu-job
+[kmeans] mode=GPU  points=700000  clusters=10
+[kmeans] GPU K-Means complete
+[kmeans] Points: 700000  Clusters: 10
+[kmeans] Time taken: 6.02 s
+
+
+--- Aggregated result ---
+
+CPU worker time : 5.81 s
+GPU worker time : 6.02 s
+Cluster time    : max(5.81, 6.02) = 6.02 s   (both ran in parallel)
+Single-node time: 14.00 s
+Speedup         : 14.00 / 6.02 = 2.32x

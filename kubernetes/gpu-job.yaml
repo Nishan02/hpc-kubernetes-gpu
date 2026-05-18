@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: gpu-job
+  labels:
+    app: hpc-workload
+    node-type: gpu
+spec:
+  template:
+    metadata:
+      labels:
+        app: hpc-workload
+        node-type: gpu
+    spec:
+      nodeSelector:
+        gpu: "true"
+      containers:
+        - name: gpu-worker
+          image: rajkundan463/kmeans:latest
+          command: ["python3"]
+          args: ["kmeans.py", "gpu", "700000", "10"]
+          resources:
+            requests:
+              cpu: "2"
+              memory: "4Gi"
+            limits:
+              cpu: "4"
+              memory: "8Gi"
+              nvidia.com/gpu: 1
+      restartPolicy: Never
+  backoffLimit: 2

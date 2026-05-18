@@ -1,0 +1,57 @@
+--- kubectl get nodes ---
+
+NAME      STATUS   ROLES           AGE   VERSION
+master    Ready    control-plane   2d    v1.29.2
+worker1   Ready    <none>          2d    v1.29.2
+worker2   Ready    <none>          2d    v1.29.2
+
+
+--- kubectl get nodes -o wide ---
+
+NAME      STATUS   ROLES           AGE   VERSION   INTERNAL-IP      OS-IMAGE             KERNEL-VERSION
+master    Ready    control-plane   2d    v1.29.2   192.168.1.100    Ubuntu 22.04.3 LTS   5.15.0-91-generic
+worker1   Ready    <none>          2d    v1.29.2   192.168.1.101    Ubuntu 22.04.3 LTS   5.15.0-91-generic
+worker2   Ready    <none>          2d    v1.29.2   192.168.1.102    Ubuntu 22.04.3 LTS   5.15.0-91-generic
+
+
+--- kubectl describe node worker1 | grep -i gpu ---
+
+                    gpu=true
+  nvidia.com/gpu:     1
+  nvidia.com/gpu:     1
+
+
+--- nvidia-smi (on worker1) ---
+
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 535.104.05   Driver Version: 535.104.05   CUDA Version: 12.2    |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  Off  | 00000000:01:00.0 Off |                  N/A |
+| N/A   42C    P8    N/A /  N/A |      6MiB /  4096MiB |      0%      Default |
++-----------------------------------------------------------------------------+
+
+
+--- kubectl get pods (after both jobs complete) ---
+
+NAME              READY   STATUS      RESTARTS   AGE
+cpu-job-x8k2p     0/1     Completed   0          5m
+gpu-job-m3n7q     0/1     Completed   0          5m
+
+
+--- ansible all -m ping ---
+
+master_node | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+worker1 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+worker2 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
